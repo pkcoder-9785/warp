@@ -34,7 +34,7 @@ use warpui::r#async::FutureId;
 use warpui::{Entity, ModelContext, RequestState, RetryOption, SingletonEntity};
 
 use crate::cloud_object::{CloudModelType, CloudObject};
-use crate::server::cloud_objects::update_manager::InitiatedBy;
+use crate::cloud_objects::update_manager::InitiatedBy;
 
 lazy_static! {
     static ref DEFAULT_RETRY_OPTION: RetryOption =
@@ -98,6 +98,12 @@ pub struct QueueItemId(Uuid);
 impl QueueItemId {
     pub fn new() -> Self {
         Self(Uuid::new_v4())
+    }
+}
+
+impl Default for QueueItemId {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -660,13 +666,11 @@ pub struct SyncQueue {
 }
 
 impl SyncQueue {
-    #[cfg(any(test, all(feature = "tui", feature = "test-util")))]
+    #[cfg(any(test, feature = "test-util"))]
     pub fn mock(ctx: &mut ModelContext<Self>) -> Self {
-        use super::server_api::ServerApiProvider;
-
         Self::new(
             Default::default(),
-            ServerApiProvider::new_for_test().get(),
+            Arc::new(cloud_object_client::MockObjectClient::new()),
             ctx,
         )
     }
@@ -2266,7 +2270,7 @@ impl SyncQueue {
         }
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-util"))]
     pub fn queue(&self) -> &Vec<(QueueItemId, QueueItem)> {
         &self.queue
     }
@@ -2276,7 +2280,7 @@ impl SyncQueue {
         &self.queue_dependencies
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-util"))]
     pub fn spawned_futures(&self) -> &Vec<FutureId> {
         &self.spawned_futures
     }
