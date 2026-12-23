@@ -17,8 +17,6 @@ use warpui::App;
 use watcher::HomeDirectoryWatcher;
 
 use super::*;
-use crate::settings::AISettings;
-use crate::warp_managed_paths_watcher::WarpManagedPathsWatcher;
 
 // ============================================================================
 // Tests for get_skills_for_working_directory subdirectory scoping
@@ -84,11 +82,9 @@ fn get_skills_for_working_directory_scopes_subdirectory_skills() {
 
     App::test((), |mut app| async move {
         app.add_singleton_model(DirectoryWatcher::new);
-        app.add_singleton_model(AISettings::new_with_defaults);
         let repo_handle = app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
         let skill_manager_handle = app.add_singleton_model(SkillManager::new);
 
         // Register the repo root so get_root_for_path returns Some.
@@ -168,11 +164,9 @@ fn get_skills_for_working_directory_scopes_subdirectory_skills() {
 fn deleting_home_directory_preserves_skills_registered_outside_it() {
     App::test((), |mut app| async move {
         app.add_singleton_model(DirectoryWatcher::new);
-        app.add_singleton_model(AISettings::new_with_defaults);
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
         let home = dirs::home_dir().unwrap();
         let external_path =
@@ -222,11 +216,9 @@ fn deleting_home_directory_preserves_skills_registered_outside_it() {
 fn cloud_skill_scope_uses_fallback_cwd_and_home_tier_global_skills() {
     App::test((), |mut app| async move {
         app.add_singleton_model(DirectoryWatcher::new);
-        app.add_singleton_model(AISettings::new_with_defaults);
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
         let temp = TempDir::new().unwrap();
         let workspace_dir = dunce::canonicalize(temp.path()).unwrap();
@@ -323,11 +315,9 @@ fn cloud_skill_scope_uses_fallback_cwd_and_home_tier_global_skills() {
 fn get_skills_for_working_directory_lists_a_home_tier_project_skill_once() {
     App::test((), |mut app| async move {
         app.add_singleton_model(DirectoryWatcher::new);
-        app.add_singleton_model(AISettings::new_with_defaults);
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
         let temp = TempDir::new().unwrap();
         let repo = LocalOrRemotePath::Local(dunce::canonicalize(temp.path()).unwrap());
@@ -385,11 +375,9 @@ fn remote_home_provider_variants_are_available_for_provider_selection() {
 
     App::test((), |mut app| async move {
         app.add_singleton_model(DirectoryWatcher::new);
-        app.add_singleton_model(AISettings::new_with_defaults);
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
 
         handle.update(&mut app, |manager, _| {
@@ -438,11 +426,9 @@ fn remote_home_provider_variants_are_scoped_to_the_descriptor_host() {
 
     App::test((), |mut app| async move {
         app.add_singleton_model(DirectoryWatcher::new);
-        app.add_singleton_model(AISettings::new_with_defaults);
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
 
         handle.update(&mut app, |manager, _| {
@@ -495,11 +481,9 @@ fn remote_home_skill_replaces_an_overlapping_index_entry() {
 
     App::test((), |mut app| async move {
         app.add_singleton_model(DirectoryWatcher::new);
-        app.add_singleton_model(AISettings::new_with_defaults);
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
 
         handle.update(&mut app, |manager, _| {
@@ -581,11 +565,9 @@ fn get_skills_for_working_directory_name_collision_returns_both() {
 
     App::test((), |mut app| async move {
         app.add_singleton_model(DirectoryWatcher::new);
-        app.add_singleton_model(AISettings::new_with_defaults);
         let repo_handle = app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
         let skill_manager_handle = app.add_singleton_model(SkillManager::new);
 
         // Register the repo root so get_root_for_path returns Some.
@@ -685,11 +667,9 @@ fn cloud_environment_skills_always_included() {
 
     App::test((), |mut app| async move {
         app.add_singleton_model(DirectoryWatcher::new);
-        app.add_singleton_model(AISettings::new_with_defaults);
         let repo_handle = app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
         let skill_manager_handle = app.add_singleton_model(SkillManager::new);
 
         let canonical_repo_a =
@@ -963,15 +943,13 @@ fn test_build_bundled_skill_context() {
     );
     assert_eq!(
         context.get("settings_file_path").unwrap(),
-        &crate::settings::user_preferences_toml_file_path()
+        &crate::bundled::user_preferences_toml_file_path()
             .display()
             .to_string()
     );
     assert_eq!(
         context.get("keybindings_file_path").unwrap(),
-        &crate::keyboard::keybinding_file_path()
-            .display()
-            .to_string()
+        &crate::bundled::keybinding_file_path().display().to_string()
     );
 }
 
@@ -1098,11 +1076,9 @@ fn get_skills_for_working_directory_respects_location() {
 
     App::test((), |mut app| async move {
         app.add_singleton_model(DirectoryWatcher::new);
-        app.add_singleton_model(AISettings::new_with_defaults);
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
         let _bundled_skills = FeatureFlag::BundledSkills.override_enabled(true);
 
@@ -1259,11 +1235,9 @@ fn get_skills_for_working_directory_respects_location() {
 fn feature_gated_bundled_skill_is_listed_only_when_enabled() {
     App::test((), |mut app| async move {
         app.add_singleton_model(DirectoryWatcher::new);
-        app.add_singleton_model(AISettings::new_with_defaults);
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
         let bundled_skills_guard = FeatureFlag::BundledSkills.override_enabled(true);
         let warp_control_cli = FeatureFlag::WarpControlCli.override_enabled(false);
@@ -1315,11 +1289,9 @@ fn tui_only_bundled_skill_is_listed_and_resolved_only_in_tui() {
         App::test((), |mut app| async move {
             app.add_singleton_model(|ctx| AppExecutionMode::new(execution_mode, false, ctx));
             app.add_singleton_model(DirectoryWatcher::new);
-            app.add_singleton_model(AISettings::new_with_defaults);
             app.add_singleton_model(|_| DetectedRepositories::default());
             app.add_singleton_model(RepoMetadataModel::new);
             app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-            app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
             let handle = app.add_singleton_model(SkillManager::new);
             let _bundled_skills = FeatureFlag::BundledSkills.override_enabled(true);
             let reference = SkillReference::BundledSkillId("tui-migrate-setup".to_owned());
@@ -1358,18 +1330,18 @@ fn tui_migration_skill_has_tui_only_activation() {
 #[test]
 fn warp_control_bundled_skill_activations_track_warp_control_feature() {
     App::test((), |app| async move {
-        let settings = app.add_singleton_model(AISettings::new_with_defaults);
+        let model = app.add_singleton_model(|_| DetectedRepositories::default());
         let warp_control_cli = FeatureFlag::WarpControlCli.override_enabled(false);
         let activations = ["warpctrl"]
             .map(|skill_id| activation_for_bundled_skill(skill_id, Path::new("/resources")));
         for activation in &activations {
-            assert!(!settings.read(&app, |_, ctx| activation.is_enabled(ctx)));
+            assert!(!model.read(&app, |_, ctx| activation.is_enabled(ctx)));
         }
 
         drop(warp_control_cli);
         let warp_control_cli_enabled = FeatureFlag::WarpControlCli.override_enabled(true);
         for activation in &activations {
-            assert!(settings.read(&app, |_, ctx| activation.is_enabled(ctx)));
+            assert!(model.read(&app, |_, ctx| activation.is_enabled(ctx)));
         }
         drop(warp_control_cli_enabled);
     });
@@ -1383,15 +1355,15 @@ fn factory_mcp_bundled_skill_activation_tracks_factory_mcp_feature() {
     ));
 
     App::test((), |app| async move {
-        let settings = app.add_singleton_model(AISettings::new_with_defaults);
+        let model = app.add_singleton_model(|_| DetectedRepositories::default());
         let activation = activation_for_bundled_skill("factory-mcp", Path::new("/resources"));
 
         let factory_mcp_disabled = FeatureFlag::FactoryMcp.override_enabled(false);
-        assert!(!settings.read(&app, |_, ctx| activation.is_enabled(ctx)));
+        assert!(!model.read(&app, |_, ctx| activation.is_enabled(ctx)));
         drop(factory_mcp_disabled);
 
         let factory_mcp_enabled = FeatureFlag::FactoryMcp.override_enabled(true);
-        assert!(settings.read(&app, |_, ctx| activation.is_enabled(ctx)));
+        assert!(model.read(&app, |_, ctx| activation.is_enabled(ctx)));
         drop(factory_mcp_enabled);
     });
 }
@@ -1402,11 +1374,9 @@ fn warp_control_direct_read_respects_warp_control_feature() {
 
     App::test((), |mut app| async move {
         app.add_singleton_model(DirectoryWatcher::new);
-        app.add_singleton_model(AISettings::new_with_defaults);
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
         let warp_control_cli = FeatureFlag::WarpControlCli.override_enabled(false);
 
@@ -1440,11 +1410,9 @@ fn active_skill_by_reference_resolves_exact_remote_identity() {
 
     App::test((), |mut app| async move {
         app.add_singleton_model(DirectoryWatcher::new);
-        app.add_singleton_model(AISettings::new_with_defaults);
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
 
         handle.update(&mut app, |manager, _| {
@@ -1472,11 +1440,9 @@ fn active_skill_by_reference_distinguishes_remote_hosts_with_the_same_display_pa
 
     App::test((), |mut app| async move {
         app.add_singleton_model(DirectoryWatcher::new);
-        app.add_singleton_model(AISettings::new_with_defaults);
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
 
         handle.update(&mut app, |manager, _| {
@@ -1503,11 +1469,9 @@ fn active_skill_by_reference_distinguishes_remote_hosts_with_the_same_display_pa
 fn active_skill_by_reference_with_origin_returns_typed_lookup_errors() {
     App::test((), |app| async move {
         app.add_singleton_model(DirectoryWatcher::new);
-        app.add_singleton_model(AISettings::new_with_defaults);
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
         let reference = SkillReference::BundledSkillId("missing".to_string());
 
@@ -1553,11 +1517,9 @@ fn remote_home_skills_are_host_scoped_replaceable_and_path_invokable() {
 
     App::test((), |mut app| async move {
         app.add_singleton_model(DirectoryWatcher::new);
-        app.add_singleton_model(AISettings::new_with_defaults);
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
 
         handle.update(&mut app, |manager, _| {
@@ -1703,11 +1665,9 @@ fn removing_remote_home_skills_preserves_project_skills_below_home() {
 
     App::test((), |mut app| async move {
         app.add_singleton_model(DirectoryWatcher::new);
-        app.add_singleton_model(AISettings::new_with_defaults);
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
 
         handle.update(&mut app, |manager, _| {
@@ -1757,11 +1717,9 @@ fn best_supported_provider_fast_path_returns_deduped_provider() {
     // When the deduped provider is already in the supported set, return it immediately.
     App::test((), |mut app| async move {
         app.add_singleton_model(DirectoryWatcher::new);
-        app.add_singleton_model(AISettings::new_with_defaults);
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
 
         let claude_skill = make_skill("deploy", ".claude");
@@ -1783,11 +1741,9 @@ fn best_supported_provider_remaps_to_supported_provider() {
     // When supported set is [Claude], should re-map to Claude.
     App::test((), |mut app| async move {
         app.add_singleton_model(DirectoryWatcher::new);
-        app.add_singleton_model(AISettings::new_with_defaults);
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
 
         let agents_skill = make_skill("deploy", ".agents");
@@ -1814,11 +1770,9 @@ fn best_supported_provider_falls_back_when_no_match() {
     // Should fall back to the original deduped provider (Agents).
     App::test((), |mut app| async move {
         app.add_singleton_model(DirectoryWatcher::new);
-        app.add_singleton_model(AISettings::new_with_defaults);
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
 
         let agents_skill = make_skill("deploy", ".agents");
